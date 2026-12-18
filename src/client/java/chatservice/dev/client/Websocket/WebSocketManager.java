@@ -54,6 +54,9 @@ public class WebSocketManager extends WebSocketClient {
                 case GAME_START -> {
 
                 }
+                case GAME_END -> {
+                    AdvancementGame.endGame(packet.data());
+                }
                 default -> {}
             }
         } catch (com.google.gson.JsonParseException e) {

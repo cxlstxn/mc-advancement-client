@@ -7,6 +7,12 @@ import chatservice.dev.client.Websocket.WebSocketManager;
 import com.google.gson.JsonObject;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -74,5 +80,42 @@ public class AdvancementGame {
         waitingForWorld = false;
         ChatServiceClient.getWebSocket().sendPacket(
                 PacketType.WORLD_LOADED, Map.of("sessionId", sessionId));
+    }
+
+    public static void endGame(JsonObject data) {
+        String winner = data.get("username").getAsString();
+        Minecraft mc = Minecraft.getInstance();
+        String client = Minecraft.getInstance().getUser().getName();
+
+        boolean amIWinner = (client.equals(winner));
+
+        mc.execute(() -> {
+            if (mc.player == null) return;
+
+            IntegratedServer server = mc.getSingleplayerServer();
+            if (server == null) return;
+
+            var uuid = mc.player.getUUID();
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayer(uuid);
+                if (player != null) {
+                    player.setGameMode(GameType.SPECTATOR);
+                }
+            });
+
+            var hud = mc.gui.hud;
+            hud.setTimes(10, 60, 20);
+            if (amIWinner) {
+                hud.setSubtitle(Component.literal("You won the match! ").withColor(TextColor.GOLD));
+                hud.setTitle(Component.literal("Victory!").withColor(TextColor.GOLD));
+            } else {
+                hud.setSubtitle(Component.literal( winner +" won the match! ").withColor(TextColor.RED));
+                hud.setTitle(Component.literal("Lost!").withColor(TextColor.RED));
+            }
+        });
+        mc.execute(() -> mc.getSoundManager().play(
+                SimpleSoundInstance.forUI(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f) // pitch, volume
+        ));
+
     }
 }
