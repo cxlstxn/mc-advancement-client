@@ -19,7 +19,7 @@
 			"chatservice.dev.ChatService"
 		],
 		"client": [
-			"chatservice.dev.client.ChatServiceClient"
+			"chatservice.dev.client.Websocket.ChatServiceClient"
 		]
 	},
 	"mixins": [

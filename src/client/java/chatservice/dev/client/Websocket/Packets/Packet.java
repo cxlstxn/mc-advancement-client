@@ -1,4 +1,4 @@
-package chatservice.dev;
+package chatservice.dev.client.Websocket.Packets;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
